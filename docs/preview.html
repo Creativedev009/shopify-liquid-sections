@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify Liquid Sections - Preview</title>
+<style>
+  :root{
+    --burgundy:#7a1738; --burgundy-dark:#4a0e24; --burgundy-light:#b03a5b;
+    --silver:#e8e4e6; --ink:#1a1a1a; --muted:#6b6167; --bg:#fdfbfc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  header{background:linear-gradient(120deg,var(--burgundy-dark),var(--burgundy) 55%,var(--burgundy-light));color:#fff;text-align:center;padding:64px 24px 56px}
+  header h1{margin:0 0 10px;font-size:clamp(30px,5vw,46px);letter-spacing:-.02em}
+  header p{margin:0 auto;max-width:62ch;opacity:.92}
+  .tag{display:inline-block;margin-top:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  section.demo{padding:52px 0 8px}
+  .kicker{color:var(--burgundy);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;text-align:center}
+  h2{text-align:center;margin:6px 0 8px;font-size:clamp(24px,3.4vw,32px)}
+  .sub{text-align:center;color:var(--muted);max-width:60ch;margin:0 auto 28px}
+  .card{background:#fff;border:1px solid var(--silver);border-radius:18px;padding:28px;box-shadow:0 10px 34px rgba(74,14,36,.07)}
+  /* sticky bar mock */
+  .sticky-mock{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--silver);border-radius:14px;padding:12px 16px;box-shadow:0 -4px 24px rgba(0,0,0,.10)}
+  .thumb{width:56px;height:56px;border-radius:8px;flex:0 0 auto;background:linear-gradient(140deg,#f3d9e2,var(--burgundy-light));display:grid;place-items:center;color:#fff;font-size:24px}
+  .sticky-mock .meta{flex:1;min-width:0}
+  .sticky-mock .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .price s{color:var(--muted);margin-right:6px}
+  .btn{background:var(--burgundy);color:#fff;border:0;border-radius:8px;padding:14px 26px;font:inherit;font-weight:600;cursor:pointer;min-height:48px}
+  .btn:hover{filter:brightness(1.1)}
+  /* before after */
+  .ba{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#eee;--pos:50%}
+  .ba .layer{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(22px,4vw,38px);font-weight:800;letter-spacing:.02em}
+  .ba .after{background:linear-gradient(130deg,#f7e8ee,#e9b7c8);color:var(--burgundy-dark)}
+  .ba .before{background:linear-gradient(130deg,#d8d3d6,#a89aa2);color:#3d343a;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+  .ba .label{position:absolute;top:14px;z-index:3;background:#1a1a1a;color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .ba .label.b{left:14px}.ba .label.a{right:14px}
+  .ba .divider{position:absolute;top:0;bottom:0;left:var(--pos);width:3px;margin-left:-1.5px;background:var(--burgundy);z-index:4}
+  .ba .handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:var(--burgundy);color:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25);font-weight:700}
+  .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+  /* faq */
+  .faq{max-width:820px;margin:0 auto;border-top:1px solid var(--silver)}
+  .faq details{border-bottom:1px solid var(--silver)}
+  .faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 4px;font-weight:600;font-size:17px;cursor:pointer;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .chev{color:var(--burgundy);transition:transform .3s}
+  .faq details[open] .chev{transform:rotate(180deg)}
+  .faq .answer{padding:0 4px 20px;color:#3d343a;max-width:72ch}
+  /* countdown */
+  .countdown{background:var(--burgundy-dark);color:#fff;border-radius:18px;padding:40px 24px;text-align:center}
+  .countdown h3{margin:0 0 6px;font-size:26px}
+  .countdown p{margin:0 0 24px;opacity:.88}
+  .timer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .unit{background:#fff;color:var(--burgundy-dark);border-radius:12px;min-width:84px;padding:14px 10px 10px}
+  .unit .v{font-size:42px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .unit .l{margin-top:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+  .sep{align-self:center;font-size:30px;font-weight:800;color:var(--burgundy-light)}
+  /* trust */
+  .trust{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;list-style:none;margin:0;padding:0}
+  @media(min-width:750px){.trust{grid-template-columns:repeat(4,1fr)}}
+  .trust li{border:1px solid var(--silver);border-radius:16px;padding:24px 14px;text-align:center;background:#fff}
+  .trust .icon{width:64px;height:64px;border-radius:50%;background:#f7e8ee;color:var(--burgundy);display:grid;place-items:center;margin:0 auto 12px}
+  .trust .icon svg{width:30px;height:30px}
+  .trust h3{margin:0 0 4px;font-size:16px}
+  .trust p{margin:0;color:var(--muted);font-size:14px}
+  /* video */
+  .video{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,#2b0a18,var(--burgundy) 60%,var(--burgundy-light));color:#fff}
+  .video .scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+  .video .scene .big{font-size:clamp(24px,4.4vw,40px);font-weight:800}
+  .video .scene .small{opacity:.85;margin-top:6px}
+  .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;border:0;background:var(--burgundy);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:26px}
+  .product-card{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);text-decoration:none;border-radius:14px;padding:10px 18px 10px 10px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+  .product-card .thumb{width:64px;height:64px;border-radius:10px}
+  .product-card .t{font-weight:600}
+  .product-card .cta{color:var(--burgundy);font-weight:700;font-size:14px}
+  footer{text-align:center;color:var(--muted);padding:56px 24px 72px}
+  footer a{color:var(--burgundy);font-weight:600}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Shopify Liquid Sections</h1>
+  <p>Six free Online Store 2.0 sections for Dawn and Dawn-based themes. No apps, no jQuery, no monthly fees.</p>
+  <span class="tag">Static preview with sample content</span>
+</header>
+
+<main class="wrap">
+
+  <section class="demo">
+    <div class="kicker">Section 1</div>
+    <h2>Sticky add to cart</h2>
+    <p class="sub">Slides in after the shopper scrolls past the buy buttons. Variant aware, opens Dawn's cart drawer.</p>
+    <div class="sticky-mock">
+      <div class="thumb" aria-hidden="true">&#128084;</div>
+      <div class="meta">
+        <div class="title">Everyday Runner Shoes</div>
+        <div class="price"><s>$120.00</s>$89.00</div>
+      </div>
+      <button class="btn" type="button">Add to cart</button>
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="kicker">Section 2</div>
+    <h2>Before / after slider</h2>
+    <p class="sub">Drag the handle, or focus it and use your arrow keys.</p>
+    <div class="ba" id="ba">
+      <div class="layer after">AFTER</div>
+      <div class="layer before">BEFORE</div>
+      <span class="label b">Before</span>
+      <span class="label a">After</span>
+      <div class="divider"><span class="handle">&#8596;</span></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" id="baRange">
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="kicker">Section 3</div>
+    <h2>FAQ accordion</h2>
+    <p class="sub">Native details elements, smooth animation, optional FAQ structured data.</p>
+    <div class="faq">
+      <details open>
+        <summary>How long does shipping take? <span class="chev">&#9662;</span></summary>
+        <div class="answer">Orders placed before 2pm ship the same working day. Delivery usually takes 2 to 4 working days, and tracking is emailed as soon as your order leaves us.</div>
+      </details>
+      <details>
+        <summary>What is your returns policy? <span class="chev">&#9662;</span></summary>
+        <div class="answer">You can return unused items within 30 days for a full refund, with a prepaid label.</div>
+      </details>
+      <details>
+        <summary>Is checkout secure? <span class="chev">&#9662;</span></summary>
+        <div class="answer">Yes. Payments are processed by Shopify Payments with encryption, and card details are never stored.</div>
+      </details>
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="kicker">Section 4</div>
+    <h2>Countdown timer</h2>
+    <p class="sub">Fixed end date or evergreen mode. Zero layout shift.</p>
+    <div class="countdown">
+      <h3>Sale ends soon</h3>
+      <p>When the timer runs out, prices go back up.</p>
+      <div class="timer" role="timer" aria-label="Time remaining">
+        <div class="unit"><div class="v" id="cdD">02</div><div class="l">Days</div></div>
+        <span class="sep">:</span>
+        <div class="unit"><div class="v" id="cdH">14</div><div class="l">Hours</div></div>
+        <span class="sep">:</span>
+        <div class="unit"><div class="v" id="cdM">37</div><div class="l">Mins</div></div>
+        <span class="sep">:</span>
+        <div class="unit"><div class="v" id="cdS">09</div><div class="l">Secs</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="kicker">Section 5</div>
+    <h2>Trust badges</h2>
+    <p class="sub">Inline SVG icons, no JavaScript, no image requests.</p>
+    <ul class="trust">
+      <li>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg></span>
+        <h3>Fast, tracked shipping</h3><p>Dispatched within 24 hours, tracked to your door.</p>
+      </li>
+      <li>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
+        <h3>30 day returns</h3><p>Changed your mind? Send it back, no questions asked.</p>
+      </li>
+      <li>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.6"/></svg></span>
+        <h3>Secure checkout</h3><p>Encrypted payments through Shopify Payments.</p>
+      </li>
+      <li>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19a3 3 0 0 1-3 3h-3"/></svg></span>
+        <h3>Real human support</h3><p>Message us any day and a person replies.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="demo">
+    <div class="kicker">Section 6</div>
+    <h2>Shoppable video</h2>
+    <p class="sub">Muted autoplay only while on screen, with a product card overlaid.</p>
+    <div class="video">
+      <div class="scene">
+        <div>
+          <div class="big">See it in action</div>
+          <div class="small">Product demo video</div>
+        </div>
+      </div>
+      <button class="play" type="button" aria-label="Play video">&#9654;</button>
+      <a class="product-card" href="#">
+        <span class="thumb" aria-hidden="true">&#128084;</span>
+        <span>
+          <span class="t">Everyday Runner Shoes</span><br>
+          <span class="price"><s>$120.00</s>$89.00</span><br>
+          <span class="cta">Shop now</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Built by <strong>Jasmeet Saini</strong> ·
+  <a href="https://creativesolutiondev.com">creativesolutiondev.com</a> ·
+  <a href="https://github.com/Creativedev009">github.com/Creativedev009</a>
+  <br>Static preview with sample content. The real sections are the .liquid files in this repo.
+</footer>
+
+<script>
+  var ba = document.getElementById('ba');
+  var range = document.getElementById('baRange');
+  range.addEventListener('input', function () {
+    ba.style.setProperty('--pos', range.value + '%');
+  });
+
+  var end = Date.now() + (2 * 86400 + 14 * 3600 + 37 * 60 + 9) * 1000;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    document.getElementById('cdD').textContent = pad(Math.floor(s / 86400));
+    document.getElementById('cdH').textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById('cdM').textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById('cdS').textContent = pad(s % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
