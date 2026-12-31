@@ -1,0 +1,349 @@
+<!-- Sticky Add to Cart | Shopify Liquid Sections by Jasmeet Saini -->
+{%- comment -%}
+  Sticky Add to Cart
+  Shows a compact buy bar after the shopper scrolls past the main buy buttons.
+  Variant aware: listens for variant changes on the product form and keeps the
+  price, image and selected variant in sync. Adds to cart with fetch and opens
+  Dawn's cart drawer when present; falls back to a normal form post otherwise.
+{%- endcomment -%}
+
+{%- liquid
+  assign product = section.settings.product | default: product
+  assign current_variant = product.selected_or_first_available_variant
+-%}
+
+{%- if product != blank -%}
+  <div
+    id="sls-sticky-{{ section.id }}"
+    class="sls-sticky"
+    data-sls-sticky
+    data-section-id="{{ section.id }}"
+    hidden
+    style="
+      --sls-bg: {{ section.settings.background_color }};
+      --sls-text: {{ section.settings.text_color }};
+      --sls-btn-bg: {{ section.settings.button_color }};
+      --sls-btn-text: {{ section.settings.button_text_color }};
+      --sls-offset: {{ section.settings.bottom_offset }}px;
+    "
+  >
+    <div class="sls-sticky__inner page-width">
+      {%- if section.settings.show_image and product.featured_image -%}
+        <img
+          class="sls-sticky__image"
+          src="{{ product.featured_image | image_url: width: 160 }}"
+          srcset="{{ product.featured_image | image_url: width: 80 }} 80w, {{ product.featured_image | image_url: width: 160 }} 160w"
+          sizes="56px"
+          width="56"
+          height="56"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          loading="lazy"
+          data-sls-sticky-image
+        >
+      {%- endif -%}
+
+      <div class="sls-sticky__meta">
+        <p class="sls-sticky__title">{{ product.title | escape }}</p>
+        <p class="sls-sticky__price" data-sls-sticky-price aria-live="polite">
+          {%- if current_variant.compare_at_price > current_variant.price -%}
+            <s>{{ current_variant.compare_at_price | money }}</s>
+          {%- endif -%}
+          <span>{{ current_variant.price | money }}</span>
+        </p>
+      </div>
+
+      {%- form 'product', product, class: 'sls-sticky__form', data-sls-sticky-form: '' -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-sls-sticky-variant>
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          name="add"
+          class="sls-sticky__button"
+          data-sls-sticky-button
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          <span data-sls-sticky-button-text>
+            {%- if current_variant.available -%}
+              {{ section.settings.button_label | default: 'Add to cart' }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t | default: 'Sold out' }}
+            {%- endif -%}
+          </span>
+        </button>
+      {%- endform -%}
+    </div>
+  </div>
+
+  <style>
+    #sls-sticky-{{ section.id }} {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: var(--sls-offset, 0);
+      z-index: 40;
+      background: var(--sls-bg);
+      color: var(--sls-text);
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+      transform: translateY(110%);
+      transition: transform 0.35s ease;
+    }
+    #sls-sticky-{{ section.id }}.is-visible { transform: translateY(0); }
+    #sls-sticky-{{ section.id }} .sls-sticky__inner {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding-top: 0.8rem;
+      padding-bottom: 0.8rem;
+    }
+    #sls-sticky-{{ section.id }} .sls-sticky__image {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex: 0 0 auto;
+    }
+    #sls-sticky-{{ section.id }} .sls-sticky__meta { flex: 1 1 auto; min-width: 0; }
+    #sls-sticky-{{ section.id }} .sls-sticky__title {
+      margin: 0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #sls-sticky-{{ section.id }} .sls-sticky__price { margin: 0.2rem 0 0; }
+    #sls-sticky-{{ section.id }} .sls-sticky__price s { opacity: 0.6; margin-right: 0.4rem; }
+    #sls-sticky-{{ section.id }} .sls-sticky__form { flex: 0 0 auto; }
+    #sls-sticky-{{ section.id }} .sls-sticky__button {
+      background: var(--sls-btn-bg);
+      color: var(--sls-btn-text);
+      border: 0;
+      border-radius: {{ section.settings.button_radius }}px;
+      padding: 1.2rem 2.4rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    #sls-sticky-{{ section.id }} .sls-sticky__button:hover { filter: brightness(1.08); }
+    #sls-sticky-{{ section.id }} .sls-sticky__button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 2px;
+    }
+    #sls-sticky-{{ section.id }} .sls-sticky__button[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    @media screen and (max-width: 749px) {
+      #sls-sticky-{{ section.id }} .sls-sticky__image { display: none; }
+      #sls-sticky-{{ section.id }} .sls-sticky__button { padding: 1.2rem 1.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #sls-sticky-{{ section.id }} { transition: none; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      var root = document.getElementById('sls-sticky-{{ section.id }}');
+      if (!root || root.dataset.slsReady) return;
+      root.dataset.slsReady = 'true';
+
+      var showAfter = {{ section.settings.show_after | json }};
+      var anchor = document.querySelector('.product-form__buttons, .product__info-container form[action*="/cart/add"], form[action*="/cart/add"]');
+      var ticking = false;
+
+      function updateVisibility() {
+        ticking = false;
+        var pastAnchor = anchor
+          ? anchor.getBoundingClientRect().bottom < 0
+          : window.scrollY > showAfter;
+        if (pastAnchor && window.scrollY > 120) {
+          root.hidden = false;
+          requestAnimationFrame(function () { root.classList.add('is-visible'); });
+        } else {
+          root.classList.remove('is-visible');
+        }
+      }
+      function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateVisibility); }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      updateVisibility();
+
+      // Keep variant, price and image in sync with the main product form.
+      var variantInput = root.querySelector('[data-sls-sticky-variant]');
+      var priceEl = root.querySelector('[data-sls-sticky-price]');
+      var imageEl = root.querySelector('[data-sls-sticky-image]');
+      var button = root.querySelector('[data-sls-sticky-button]');
+      var buttonText = root.querySelector('[data-sls-sticky-button-text]');
+      var moneyFormat = {{ shop.money_format | json }};
+      var variants = {{ product.variants | json }};
+
+      function formatMoney(cents) {
+        var amount = (cents / 100).toFixed(2);
+        return moneyFormat.replace(/\{\{\s*amount[^}]*\}\}/, amount);
+      }
+
+      document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (!target || target.name !== 'id' || root.contains(target)) return;
+        var variant = variants.find(function (v) { return String(v.id) === String(target.value); });
+        if (!variant) return;
+        variantInput.value = variant.id;
+        var html = '';
+        if (variant.compare_at_price && variant.compare_at_price > variant.price) {
+          html += '<s>' + formatMoney(variant.compare_at_price) + '</s>';
+        }
+        html += '<span>' + formatMoney(variant.price) + '</span>';
+        priceEl.innerHTML = html;
+        button.disabled = !variant.available;
+        buttonText.textContent = variant.available
+          ? {{ section.settings.button_label | default: 'Add to cart' | json }}
+          : {{ 'products.product.sold_out' | t | default: 'Sold out' | json }};
+        if (imageEl && variant.featured_image && variant.featured_image.src) {
+          imageEl.src = variant.featured_image.src;
+        }
+      });
+
+      // Add to cart with fetch, open Dawn's drawer, fall back to form post.
+      var form = root.querySelector('[data-sls-sticky-form]');
+      form.addEventListener('submit', function (event) {
+        var drawer = document.querySelector('cart-drawer');
+        if (!window.fetch || !drawer) return; // graceful fallback: normal post
+        event.preventDefault();
+        button.disabled = true;
+        var original = buttonText.textContent;
+        buttonText.textContent = 'Adding...';
+
+        var sections = ['cart-drawer', 'cart-icon-bubble'];
+        var body = JSON.stringify({
+          items: [{ id: Number(variantInput.value), quantity: 1 }],
+          sections: sections.join(','),
+          sections_url: window.location.pathname
+        });
+
+        fetch(window.routes && window.routes.cart_add_url ? window.routes.cart_add_url : '/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: body
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            if (data.status) throw new Error(data.description || 'Could not add to cart');
+            if (data.sections) {
+              sections.forEach(function (id) {
+                var target = document.getElementById('shopify-section-' + id);
+                if (target && data.sections[id]) {
+                  var parsed = new DOMParser().parseFromString(data.sections[id], 'text/html');
+                  var fresh = parsed.querySelector('.shopify-section') || parsed.body;
+                  target.innerHTML = fresh.innerHTML;
+                }
+              });
+            }
+            var freshDrawer = document.querySelector('cart-drawer');
+            if (freshDrawer && typeof freshDrawer.open === 'function') freshDrawer.open();
+            document.dispatchEvent(new CustomEvent('cart:updated', { bubbles: true }));
+          })
+          .catch(function () {
+            form.submit(); // last resort: classic post to /cart/add
+          })
+          .finally(function () {
+            button.disabled = false;
+            buttonText.textContent = original;
+          });
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Sticky add to cart",
+  "tag": "section",
+  "class": "sls-section-sticky-add-to-cart",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add this section to a product template. It appears after the shopper scrolls past the main buy buttons and stays in sync with the selected variant."
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product (leave empty to use the page product)"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show product image",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "show_after",
+      "label": "Fallback scroll distance (px)",
+      "info": "Used only when the main buy buttons cannot be found on the page.",
+      "min": 200,
+      "max": 1600,
+      "step": 50,
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "bottom_offset",
+      "label": "Distance from bottom (px)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius (px)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button background",
+      "default": "#7a1738"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky add to cart"
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  }
+}
+{% endschema %}

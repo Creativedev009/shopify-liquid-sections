@@ -1,0 +1,376 @@
+<!-- Countdown Timer | Shopify Liquid Sections by Jasmeet Saini -->
+{%- comment -%}
+  Countdown Timer
+  Two modes: a fixed end date and time, or an evergreen timer that starts
+  when the shopper first sees it (stored per browser, resets after expiry).
+  Fixed-width digits and reserved space keep layout shift at zero.
+{%- endcomment -%}
+
+<section
+  id="sls-countdown-{{ section.id }}"
+  class="sls-countdown"
+  style="
+    --sls-bg: {{ section.settings.background_color }};
+    --sls-text: {{ section.settings.text_color }};
+    --sls-box-bg: {{ section.settings.box_background }};
+    --sls-box-text: {{ section.settings.box_text_color }};
+    --sls-accent: {{ section.settings.accent_color }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="page-width sls-countdown__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="sls-countdown__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <p class="sls-countdown__subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+
+    <div
+      class="sls-countdown__timer"
+      data-sls-countdown
+      data-mode="{{ section.settings.mode }}"
+      data-end-date="{{ section.settings.end_date | escape }}"
+      data-end-time="{{ section.settings.end_time | escape }}"
+      data-evergreen-hours="{{ section.settings.evergreen_hours }}"
+      data-expiry-action="{{ section.settings.expiry_action }}"
+      data-storage-key="sls-countdown-{{ section.id }}"
+      role="timer"
+      aria-label="{{ section.settings.heading | default: 'Time remaining' | escape }}"
+    >
+      {%- assign units = 'days,hours,minutes,seconds' | split: ',' -%}
+      {%- for unit in units -%}
+        <div class="sls-countdown__unit" data-unit-wrap="{{ unit }}">
+          <span class="sls-countdown__value" data-unit="{{ unit }}">--</span>
+          <span class="sls-countdown__label">
+            {%- case unit -%}
+              {%- when 'days' -%}{{ section.settings.label_days }}
+              {%- when 'hours' -%}{{ section.settings.label_hours }}
+              {%- when 'minutes' -%}{{ section.settings.label_minutes }}
+              {%- when 'seconds' -%}{{ section.settings.label_seconds }}
+            {%- endcase -%}
+          </span>
+        </div>
+        {%- unless forloop.last -%}
+          <span class="sls-countdown__separator" aria-hidden="true">:</span>
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+
+    <p class="sls-countdown__expired" data-sls-countdown-expired hidden>
+      {{ section.settings.expired_message | escape }}
+    </p>
+
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <a class="sls-countdown__button" href="{{ section.settings.button_link }}">
+        {{ section.settings.button_label | escape }}
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #sls-countdown-{{ section.id }} {
+    background: var(--sls-bg);
+    color: var(--sls-text);
+    text-align: center;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__heading { margin: 0 0 0.6rem; }
+  #sls-countdown-{{ section.id }} .sls-countdown__subheading { margin: 0 auto 2.4rem; max-width: 60ch; opacity: 0.85; }
+  #sls-countdown-{{ section.id }} .sls-countdown__timer {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__unit {
+    background: var(--sls-box-bg);
+    color: var(--sls-box-text);
+    border-radius: {{ section.settings.box_radius }}px;
+    min-width: 84px;
+    padding: 1.4rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__value {
+    font-size: clamp(3rem, 7vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    min-width: 2ch;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__label {
+    margin-top: 0.6rem;
+    font-size: 1.2rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__separator {
+    align-self: center;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--sls-accent);
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__expired {
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__button {
+    display: inline-block;
+    margin-top: 2.4rem;
+    background: var(--sls-accent);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 1.4rem 3.2rem;
+    border-radius: 999px;
+    min-height: 48px;
+  }
+  #sls-countdown-{{ section.id }} .sls-countdown__button:hover { filter: brightness(1.1); }
+  #sls-countdown-{{ section.id }} .sls-countdown__button:focus-visible {
+    outline: 3px solid var(--sls-accent);
+    outline-offset: 3px;
+  }
+  @media screen and (max-width: 749px) {
+    #sls-countdown-{{ section.id }} .sls-countdown__unit { min-width: 68px; padding: 1rem 0.6rem 0.8rem; }
+    #sls-countdown-{{ section.id }} .sls-countdown__separator { display: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.querySelector('#sls-countdown-{{ section.id }} [data-sls-countdown]');
+    if (!root || root.dataset.slsReady) return;
+    root.dataset.slsReady = 'true';
+
+    var section = document.getElementById('sls-countdown-{{ section.id }}');
+    var expiredEl = section.querySelector('[data-sls-countdown-expired]');
+    var fields = {};
+    root.querySelectorAll('[data-unit]').forEach(function (el) {
+      fields[el.dataset.unit] = el;
+    });
+    var daysWrap = root.querySelector('[data-unit-wrap="days"]');
+
+    function targetTime() {
+      if (root.dataset.mode === 'evergreen') {
+        var hours = parseFloat(root.dataset.evergreenHours) || 24;
+        var key = root.dataset.storageKey;
+        var stored = null;
+        try { stored = window.localStorage.getItem(key); } catch (e) { stored = null; }
+        var end = stored ? parseInt(stored, 10) : NaN;
+        if (!end || isNaN(end) || end <= Date.now()) {
+          end = Date.now() + hours * 60 * 60 * 1000;
+          try { window.localStorage.setItem(key, String(end)); } catch (e) {}
+        }
+        return end;
+      }
+      var date = (root.dataset.endDate || '').trim();
+      var time = (root.dataset.endTime || '23:59').trim();
+      if (!date) return null;
+      var parsed = new Date(date + 'T' + time + ':00');
+      return isNaN(parsed.getTime()) ? null : parsed.getTime();
+    }
+
+    var end = targetTime();
+    var timerId = null;
+
+    function pad(value) { return String(value).padStart(2, '0'); }
+
+    function expire() {
+      if (timerId) window.clearInterval(timerId);
+      var action = root.dataset.expiryAction;
+      if (action === 'hide') {
+        section.style.display = 'none';
+      } else if (action === 'message') {
+        root.hidden = true;
+        expiredEl.hidden = false;
+      } else {
+        // Keep showing zeros.
+        Object.keys(fields).forEach(function (unit) { fields[unit].textContent = '00'; });
+      }
+    }
+
+    function tick() {
+      if (!end) { expire(); return; }
+      var remaining = end - Date.now();
+      if (remaining <= 0) { expire(); return; }
+      var totalSeconds = Math.floor(remaining / 1000);
+      var days = Math.floor(totalSeconds / 86400);
+      var hours = Math.floor((totalSeconds % 86400) / 3600);
+      var minutes = Math.floor((totalSeconds % 3600) / 60);
+      var seconds = totalSeconds % 60;
+
+      fields.days.textContent = pad(days);
+      fields.hours.textContent = pad(hours);
+      fields.minutes.textContent = pad(minutes);
+      fields.seconds.textContent = pad(seconds);
+      if (daysWrap) daysWrap.style.display = days > 0 ? '' : 'none';
+    }
+
+    tick();
+    timerId = window.setInterval(tick, 1000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Countdown timer",
+  "tag": "section",
+  "class": "sls-section-countdown",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sale ends soon"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "When the timer runs out, prices go back up."
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Timer mode",
+      "options": [
+        { "value": "fixed", "label": "Fixed end date" },
+        { "value": "evergreen", "label": "Evergreen (starts on first visit)" }
+      ],
+      "default": "fixed"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date (YYYY-MM-DD)",
+      "info": "Fixed mode only. Example: 2026-12-31",
+      "default": "2026-12-31"
+    },
+    {
+      "type": "text",
+      "id": "end_time",
+      "label": "End time, 24 hour (HH:MM)",
+      "info": "Fixed mode only. Uses the shopper's local timezone.",
+      "default": "23:59"
+    },
+    {
+      "type": "range",
+      "id": "evergreen_hours",
+      "label": "Evergreen length (hours)",
+      "info": "Evergreen mode only. The timer is stored in the shopper's browser and restarts after it expires.",
+      "min": 1,
+      "max": 168,
+      "step": 1,
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "expiry_action",
+      "label": "When the timer ends",
+      "options": [
+        { "value": "message", "label": "Show the expired message" },
+        { "value": "hide", "label": "Hide the whole section" },
+        { "value": "zeros", "label": "Keep showing 00:00:00" }
+      ],
+      "default": "message"
+    },
+    {
+      "type": "text",
+      "id": "expired_message",
+      "label": "Expired message",
+      "default": "This offer has ended."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the sale"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Unit labels"
+    },
+    { "type": "text", "id": "label_days", "label": "Days", "default": "Days" },
+    { "type": "text", "id": "label_hours", "label": "Hours", "default": "Hours" },
+    { "type": "text", "id": "label_minutes", "label": "Minutes", "default": "Mins" },
+    { "type": "text", "id": "label_seconds", "label": "Seconds", "default": "Secs" },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "box_radius",
+      "label": "Box corner radius (px)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#4a0e24"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "box_background",
+      "label": "Timer box background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "box_text_color",
+      "label": "Timer box text",
+      "default": "#4a0e24"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (separators and button)",
+      "default": "#b03a5b"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (px)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (px)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown timer"
+    }
+  ]
+}
+{% endschema %}
